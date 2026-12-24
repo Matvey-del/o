@@ -22,6 +22,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/folterclient-src"
           tar -xJf "$RUNNER_TEMP/folterclient-source.tar.xz" -C "$RUNNER_TEMP/folterclient-src"
           cp -a "$RUNNER_TEMP/folterclient-src/FolterClient/." .
+          # Minecraft 1.21.4 needs the remapping variant of modern Loom.
+          sed -i "s/id 'fabric-loom' version '1.20'/id 'net.fabricmc.fabric-loom-remap' version '1.20.2'/" build.gradle
 
       - name: Set up Java 21
         uses: actions/setup-java@v4
