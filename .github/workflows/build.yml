@@ -1,0 +1,49 @@
+name: FolterClient Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Restore project sources
+        shell: bash
+        run: |
+          base64 --decode folterclient-source.tar.xz.b64 > "$RUNNER_TEMP/folterclient-source.tar.xz"
+          mkdir -p "$RUNNER_TEMP/folterclient-src"
+          tar -xJf "$RUNNER_TEMP/folterclient-source.tar.xz" -C "$RUNNER_TEMP/folterclient-src"
+          cp -a "$RUNNER_TEMP/folterclient-src/FolterClient/." .
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.9.4'
+
+      - name: Compile FolterClient
+        run: gradle --no-daemon clean build
+
+      - name: Upload compiled mod
+        uses: actions/upload-artifact@v4
+        with:
+          name: FolterClient-Minecraft-1.21.4
+          path: |
+            build/libs/FolterClient-*.jar
+            !build/libs/*-sources.jar
+          if-no-files-found: error
+          retention-days: 30
