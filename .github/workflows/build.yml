@@ -1,6 +1,8 @@
 name: FolterClient Build
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -37,20 +39,27 @@ jobs:
       - name: Compile FolterClient
         run: gradle --no-daemon clean build
 
-      - name: Validate custom renderer JAR
+      - name: Validate Donetsk renderer migration
         shell: bash
         run: |
           JAR="$(find build/libs -maxdepth 1 -type f -name 'FolterClient-*.jar' ! -name '*-sources.jar' -print -quit)"
           test -n "$JAR"
           jar tf "$JAR" | grep -Fx 'fabric.mod.json'
-          jar tf "$JAR" | grep -Fx 'dev/folter/client/render/FolterRender.class'
+          jar tf "$JAR" | grep -Fx 'dev/folter/client/render/DonetskRenderEngine.class'
           jar tf "$JAR" | grep -Fx 'dev/folter/client/hud/FolterHud.class'
           jar tf "$JAR" | grep -Fx 'dev/folter/client/gui/FolterScreen.class'
+          jar tf "$JAR" | grep -Fx 'assets/folterclient/shaders/donetsk_fill.fsh'
+          jar tf "$JAR" | grep -Fx 'assets/folterclient/shaders/donetsk_glass.fsh'
+          jar tf "$JAR" | grep -Fx 'assets/folterclient/fonts/suisse.otf'
+          if jar tf "$JAR" | grep -Fx 'dev/folter/client/render/FolterRender.class'; then
+            echo 'Old Folter renderer is still packaged'
+            exit 1
+          fi
 
       - name: Upload compiled mod
         uses: actions/upload-artifact@v4
         with:
-          name: FolterClient-Minecraft-1.21.4-v1.1.0
+          name: FolterClient-Minecraft-1.21.4-v1.2.0
           path: |
             build/libs/FolterClient-*.jar
             !build/libs/*-sources.jar
