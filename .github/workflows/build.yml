@@ -23,6 +23,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/folterclient-src"
           tar -xJf "$RUNNER_TEMP/folterclient-source.tar.xz" -C "$RUNNER_TEMP/folterclient-src"
           cp -a "$RUNNER_TEMP/folterclient-src/." .
+          # LWJGL 3 exposes the viewport buffer overload as glGetIntegerv.
+          sed -i 's/GL11\.glGetInteger(GL11\.GL_VIEWPORT, viewport)/GL11.glGetIntegerv(GL11.GL_VIEWPORT, viewport)/' src/main/java/dev/folter/client/render/DonetskRenderEngine.java
 
       - name: Set up Java 21
         uses: actions/setup-java@v4
