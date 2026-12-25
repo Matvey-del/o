@@ -1,0 +1,1 @@
+Trigger FolterClient 1.2.0 build after Donetsk renderer source migration.
