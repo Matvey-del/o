@@ -1,1 +1,1 @@
-Trigger FolterClient 1.2.0 build after Donetsk renderer source migration.
+Trigger verified FolterClient 1.2.0 build from the final nine-part Donetsk renderer source archive.
